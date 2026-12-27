@@ -1,0 +1,64 @@
+# All settings can be overridden with environment variables (12-factor config).
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: helpdesk-pro
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/helpdesk}
+    username: ${DB_USER:helpdesk}
+    password: ${DB_PASSWORD:helpdesk}
+  jpa:
+    open-in-view: false          # all DB work happens inside @Transactional services
+    hibernate:
+      ddl-auto: validate         # Flyway owns the schema; Hibernate only checks it matches
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+
+helpdesk:
+  jwt:
+    # Must be at least 32 characters. Always set JWT_SECRET in any shared or deployed environment.
+    secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789abcdef}
+    ttl: ${JWT_TTL:PT8H}
+  auto-close:
+    after: ${AUTO_CLOSE_AFTER:P3D}
+    cron: ${AUTO_CLOSE_CRON:0 0 * * * *}   # every hour, on the hour
+  seed-demo-data: ${SEED_DEMO_DATA:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: ADMIN
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+info:
+  app:
+    name: HelpDesk Pro
+    version: '@project.version@'
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+  level:
+    com.helpdeskpro: INFO
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

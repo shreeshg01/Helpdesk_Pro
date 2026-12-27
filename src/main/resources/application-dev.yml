@@ -1,0 +1,11 @@
+# Quick start without PostgreSQL:  mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# Uses an in-memory H2 database in PostgreSQL mode. Data resets on every restart.
+spring:
+  datasource:
+    url: jdbc:h2:mem:helpdesk;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+
+logging:
+  level:
+    com.helpdeskpro: DEBUG
